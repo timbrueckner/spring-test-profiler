@@ -5,7 +5,7 @@
 
 // Import the module
 const reportModule = require('./report.js');
-const { toggleClass, toggleTheorySection, ContextComparator, initializeReport } = reportModule;
+const { toggleClass, sortTests, toggleTheorySection, ContextComparator, initializeReport } = reportModule;
 
 describe('Report Unit Tests', () => {
   beforeEach(() => {
@@ -36,6 +36,59 @@ describe('Report Unit Tests', () => {
       const element = document.getElementById('test-element');
 
       expect(() => toggleClass(element)).not.toThrow();
+    });
+  });
+
+  describe('sortTests', () => {
+    beforeEach(() => {
+      document.body.innerHTML = `
+        <div class="sort-options">
+          <button id="sort-name" class="sort-btn">Name</button>
+          <button id="sort-duration" class="sort-btn">Duration</button>
+          <button id="sort-status" class="sort-btn">Status</button>
+        </div>
+        <div id="test-class-container">
+          <div class="test-class" data-name="B.Test" data-duration="100" data-failures="1">B</div>
+          <div class="test-class" data-name="A.Test" data-duration="500" data-failures="0">A</div>
+          <div class="test-class" data-name="C.Test" data-duration="300" data-failures="1">C</div>
+        </div>
+      `;
+    });
+
+    test('should sort by name ascending', () => {
+      sortTests('name');
+      const classes = Array.from(document.querySelectorAll('.test-class'));
+      expect(classes[0].dataset.name).toBe('A.Test');
+      expect(classes[1].dataset.name).toBe('B.Test');
+      expect(classes[2].dataset.name).toBe('C.Test');
+      expect(document.getElementById('sort-name').classList.contains('active')).toBe(true);
+    });
+
+    test('should sort by duration descending', () => {
+      sortTests('duration');
+      const classes = Array.from(document.querySelectorAll('.test-class'));
+      expect(classes[0].dataset.duration).toBe('500');
+      expect(classes[1].dataset.duration).toBe('300');
+      expect(classes[2].dataset.duration).toBe('100');
+      expect(document.getElementById('sort-duration').classList.contains('active')).toBe(true);
+    });
+
+    test('should sort by status descending (failures first) and then name', () => {
+      sortTests('status');
+      const classes = Array.from(document.querySelectorAll('.test-class'));
+      // B and C have 1 failure, A has 0. B comes before C because of name tie-breaker (Wait, check logic)
+      // status logic: b.dataset.failures - a.dataset.failures (descending)
+      // B (1) vs A (0) -> 1 - 0 = 1 (B comes first)
+      // B (1) vs C (1) -> 1 - 1 = 0 -> localeCompare(B, C) -> B comes first
+      expect(classes[0].dataset.name).toBe('B.Test');
+      expect(classes[1].dataset.name).toBe('C.Test');
+      expect(classes[2].dataset.name).toBe('A.Test');
+      expect(document.getElementById('sort-status').classList.contains('active')).toBe(true);
+    });
+
+    test('should handle missing container gracefully', () => {
+      document.body.innerHTML = '';
+      expect(() => sortTests('name')).not.toThrow();
     });
   });
 

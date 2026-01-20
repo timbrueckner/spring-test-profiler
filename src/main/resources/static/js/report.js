@@ -15,6 +15,36 @@ function toggleClass(element) {
 }
 
 /**
+ * Sort test classes in the execution section
+ * @param {string} criteria - The criteria to sort by ('name', 'duration', 'status')
+ */
+function sortTests(criteria) {
+  const container = document.getElementById('test-class-container');
+  if (!container) return;
+
+  const classes = Array.from(container.getElementsByClassName('test-class'));
+
+  // Update active button state
+  document.querySelectorAll('.sort-btn').forEach(btn => btn.classList.remove('active'));
+  document.getElementById(`sort-${criteria}`).classList.add('active');
+
+  classes.sort((a, b) => {
+    if (criteria === 'name') {
+      return a.dataset.name.localeCompare(b.dataset.name);
+    } else if (criteria === 'duration') {
+      return parseInt(b.dataset.duration) - parseInt(a.dataset.duration);
+    } else if (criteria === 'status') {
+      const diff = parseInt(b.dataset.failures) - parseInt(a.dataset.failures);
+      if (diff !== 0) return diff;
+      return a.dataset.name.localeCompare(b.dataset.name);
+    }
+    return 0;
+  });
+
+  classes.forEach(el => container.appendChild(el));
+}
+
+/**
  * Toggle the theory section visibility
  */
 function toggleTheorySection() {
@@ -119,7 +149,7 @@ class TestClassSearcher {
 
           // Check if search term matches either full name or simple name
           if (fullClassName.toLowerCase().includes(searchTermLower) ||
-              simpleClassName.toLowerCase().includes(searchTermLower)) {
+            simpleClassName.toLowerCase().includes(searchTermLower)) {
             matches.push({
               testClass: testClass,
               simpleClassName: simpleClassName,
@@ -338,7 +368,7 @@ class ContextComparator {
     if (!compareBtn) return;
 
     const canCompare = this.selectedContextA && this.selectedContextB &&
-        this.selectedContextA.contextKey !== this.selectedContextB.contextKey;
+      this.selectedContextA.contextKey !== this.selectedContextB.contextKey;
 
     compareBtn.disabled = !canCompare;
   }
@@ -588,15 +618,15 @@ class ContextComparator {
   getContextFeatures(context) {
     const config = context.contextConfiguration;
     return [
-      { name: 'Locations', value: config.locations, key: 'locations' },
-      { name: 'Property Source Properties', value: config.propertySourceProperties, key: 'propertySourceProperties' },
-      { name: 'Classes', value: config.classes, key: 'classes' },
-      { name: 'Context Initializer Classes', value: config.contextInitializerClasses, key: 'contextInitializerClasses' },
-      { name: 'Active Profiles', value: config.activeProfiles, key: 'activeProfiles' },
-      { name: 'Property Source Locations', value: config.propertySourceLocations, key: 'propertySourceLocations' },
-      { name: 'Context Customizers', value: config.contextCustomizers, key: 'contextCustomizers' },
-      { name: 'Context Loader', value: [config.contextLoader], key: 'contextLoader' },
-      { name: 'Parent', value: config.parent ? [config.parent] : [], key: 'parent' }
+      {name: 'Locations', value: config.locations, key: 'locations'},
+      {name: 'Property Source Properties', value: config.propertySourceProperties, key: 'propertySourceProperties'},
+      {name: 'Classes', value: config.classes, key: 'classes'},
+      {name: 'Context Initializer Classes', value: config.contextInitializerClasses, key: 'contextInitializerClasses'},
+      {name: 'Active Profiles', value: config.activeProfiles, key: 'activeProfiles'},
+      {name: 'Property Source Locations', value: config.propertySourceLocations, key: 'propertySourceLocations'},
+      {name: 'Context Customizers', value: config.contextCustomizers, key: 'contextCustomizers'},
+      {name: 'Context Loader', value: [config.contextLoader], key: 'contextLoader'},
+      {name: 'Parent', value: config.parent ? [config.parent] : [], key: 'parent'}
     ];
   }
 
@@ -620,10 +650,13 @@ class ContextComparator {
   }
 
   getFeatureValue(config, key) {
-    switch(key) {
-      case 'contextLoader': return config.contextLoader;
-      case 'parent': return config.parent;
-      default: return config[key] || [];
+    switch (key) {
+      case 'contextLoader':
+        return config.contextLoader;
+      case 'parent':
+        return config.parent;
+      default:
+        return config[key] || [];
     }
   }
 
@@ -693,7 +726,7 @@ class ContextComparator {
       const selectedFeatureName = this.selectedAttribute.name;
 
       // Find and select circles that correspond to the same feature in both contexts
-      d3.selectAll('.comparison-visualization g g').each(function() {
+      d3.selectAll('.comparison-visualization g g').each(function () {
         const group = d3.select(this);
         const textElement = group.select('text');
         if (textElement.text() === selectedFeatureName) {
@@ -722,7 +755,7 @@ class ContextComparator {
     const arrayB = Array.isArray(valueB) ? valueB : [valueB];
 
     // Format and display values
-    const diffResult= this.formatDetailedValue(feature.name, arrayA, arrayB);
+    const diffResult = this.formatDetailedValue(feature.name, arrayA, arrayB);
 
     contextADetail.innerHTML = diffResult.leftHtml;
     contextBDetail.innerHTML = diffResult.rightHtml;
@@ -737,8 +770,8 @@ class ContextComparator {
   formatDetailedValue(attributeName, currentValues, comparisonValues) {
 
     if (currentValues.length === 0 || (currentValues.length === 1 && !currentValues[0])) {
-      const noValuesHtml= `<div style="color: #6c757d; font-style: italic; text-align: center; padding: 20px;">No values configured</div>`;
-      return { leftHtml: noValuesHtml, rightHtml: noValuesHtml };
+      const noValuesHtml = `<div style="color: #6c757d; font-style: italic; text-align: center; padding: 20px;">No values configured</div>`;
+      return {leftHtml: noValuesHtml, rightHtml: noValuesHtml};
     }
 
     // Use diff.js to get the differences
@@ -780,7 +813,7 @@ class ContextComparator {
     leftHtml += this.createStatusBar(differentLines)
     rightHtml += this.createStatusBar(differentLines)
 
-    return { leftHtml, rightHtml };
+    return {leftHtml, rightHtml};
   }
 
   createDiffLine(lineNum, symbol, content, bgColor, containerClassName) {
@@ -818,7 +851,7 @@ class ContextComparator {
     if (attributeName === 'Context Customizers' && value.length > 80) {
       // Insert line breaks before common package prefixes for better readability
       return value.replace(/(org\.springframework\.|org\.junit\.|com\.)/g, '\n$1')
-                  .replace(/^[\s\n]+/, ''); // Remove leading whitespace/newlines
+        .replace(/^[\s\n]+/, ''); // Remove leading whitespace/newlines
     }
 
     // For other long values, wrap at 120 characters maintaining word boundaries
@@ -865,6 +898,7 @@ document.addEventListener('DOMContentLoaded', initializeReport);
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     toggleClass,
+    sortTests,
     toggleTheorySection,
     TestClassSearcher,
     ContextComparator,

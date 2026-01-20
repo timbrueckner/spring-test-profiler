@@ -469,6 +469,54 @@ h2 {
     padding: 15px;
     margin-bottom: 20px;
     border-left: 4px solid #27ae60;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.execution-overview p {
+    margin: 0;
+    flex: 1;
+    min-width: 300px;
+}
+
+.sort-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: white;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid #bdc3c7;
+}
+
+.sort-controls span {
+    font-size: 14px;
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+.sort-btn {
+    padding: 5px 12px;
+    border: 1px solid #dcdde1;
+    background: #f5f6fa;
+    color: #2f3640;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+}
+
+.sort-btn:hover {
+    background: #dcdde1;
+}
+
+.sort-btn.active {
+    background: #27ae60;
+    color: white;
+    border-color: #27ae60;
 }
 
 .test-class-package {
